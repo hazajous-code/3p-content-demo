@@ -28,7 +28,7 @@ const CASES=[
  diff:'용량·모터 — LG.com 드럼 12 kg, Inverter DD ↔ Lazada 사양 표 11 kg, Non-inverter',
  lgShots:[{src:'shots/LG-FV1412S2B.jpg',cap:'เครื่องซักผ้าฝาหน้า(드럼) · 12 กก. · AI DD'}],
  pages:[{id:'TH-0175',ret:'Lazada',v:'정보 오류',src:'shots/TH-0175.jpg',url:'https://www.lazada.co.th/products/i16166073583.html',cap:'제목은 12 Kg(파랑)인데 사양 표는 Washing Capacity 11 · Inverter Non-inverter(빨강)',cited:4},
-  {id:'TH-0176',ret:'Lazada',v:'정보 오류',url:'https://www.lazada.co.th/products/i3782924443.html',cap:'제목 12 Kg, 사양 표 Washing Capacity 7 kg',cited:3},
+  {id:'TH-0176',src:'shots/TH-0176.jpg',ret:'Lazada',v:'정보 오류',url:'https://www.lazada.co.th/products/i3782924443.html',cap:'제목은 12 กก.(파랑), 사양 표 ความจุซัก 7 กก.(빨강)',cited:3},
   {id:'TH-0174',src:'shots/TH-0174.jpg',ret:'Shopee',v:'정보 오류',url:'https://shopee.co.th/product/79910413/3024530520',cap:"드럼 세탁기를 'Top load 1 tub' 카테고리·Smart Inverter로 등록",cited:4},
   {id:'TH-0172',ret:'Central',v:'확인 불가',url:'https://www.central.co.th/th/lg-free-installation-front-load-washing-machine-12-kg-fv1412s2bablpeth-mkp1542825',cap:'사양 표 없음 — 제목에만 12 KG',cited:7}],
  point:'판매처 제목은 맞고 사양 표만 틀립니다. 사람이 칸을 따로 채우는 구조라 같은 페이지 안에서도 값이 어긋납니다.',
