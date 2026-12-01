@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3P 콘텐츠 현황판 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 증거 우선 — 실제 화면이 말하게, 글은 짧게
+   IDEA: 원본(LG.com)과 판매처 화면 사본을 나란히 붙인 대조용 라이트 테이블
+   PICTURE: 모델마다 좌 LG.com 캡처 · 우 판매처 캡처를 크게, 다른 지점은 빨간 박스
+   COLOUR and TYPE: 흰 바탕, 코발트(LG.com 기준) · 코랄(다른 값) / Space Grotesk + Noto Sans KR
+   LAYOUT: 상단 얇은 띠 + 모델 탭 → 차이 한 줄 → 캡처 2단 → AI 답변 → 나머지 판매처 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#141821,#e8ebf5);--mute:light-dark(#5d6475,#9aa2b8);--line:light-dark(#d9dde8,#262c40);--zone:light-dark(#f2f4fa,#141a2e);--cob:#1240e0;--cobt:light-dark(#1240e0,#7d9bff);--bad:light-dark(#d13438,#ff7b7f);--badbg:light-dark(#fdecec,#3a1719);--ok:light-dark(#1a7f4b,#57c98a);--okbg:light-dark(#e8f6ee,#10281b);--warn:light-dark(#8a5d00,#e3b341);--warnbg:light-dark(#fff4d6,#2e2510)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.sku,h1,h2{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px max(3vw,14px) 6px}
+.hd h1{margin:0;font-size:20px}.hd p{margin:0;color:var(--mute);font-size:13.5px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px max(3vw,14px) 10px}
+.tab{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer;text-align:left;min-height:44px}
+.tab b{display:block;font-family:"Space Grotesk",sans-serif;font-size:14px}.tab small{color:var(--mute);font-size:12px}
+.tab[aria-selected=true]{border-color:var(--cob);box-shadow:0 0 0 2px var(--cob) inset}
+main{padding:18px max(3vw,14px) 30px;max-width:1500px;margin:0 auto}
+.diff{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 14px}
+.diff h2{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.diff .m{color:var(--mute);font-size:14px}
+.diff p{flex-basis:100%;margin:0;font-size:clamp(17px,1.8vw,21px);font-weight:700;text-wrap:balance}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:14px}
+.col h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff;background:var(--cob)}
+.pill.r{background:#e5484d}
+.shot{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--zone)}
+.shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+.shot figcaption{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:13.5px;border-top:1px solid var(--line);background:var(--bg)}
+.shot figcaption b{font-weight:700}
+.shot figcaption a{color:var(--mute);white-space:nowrap;font-size:12.5px}
+.lgcap{border-left:3px solid var(--cob);padding-left:8px}
+.bad .lgcap{border-color:#e5484d}
+.empty{display:grid;place-items:center;text-align:center;aspect-ratio:16/7;color:var(--mute);font-size:13.5px;padding:16px}
+.empty label{cursor:pointer;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;display:block;margin-top:8px;color:var(--ink)}
+.empty.drag{outline:2px solid var(--cob);outline-offset:-4px}
+.rm{float:right;border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;text-decoration:underline}
+.point{margin:4px 0 22px;padding:12px 16px;border-radius:10px;background:var(--zone);font-size:15px;max-width:1100px}
+.point b{color:var(--cobt)}
+.sec{font-size:16px;margin:0 0 10px}
+.ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:24px}
+.ac{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ac .h{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:12.5px;margin-bottom:4px}
+.ac .q{font-weight:700;margin:0 0 6px}
+.ac blockquote{margin:0 0 6px;padding:8px 10px;border-radius:8px;background:var(--zone);font-size:14px}
+.ac blockquote small{display:block;margin-top:4px;color:var(--mute);font-size:12px;word-break:break-word}
+.ac p{margin:0;font-size:13.5px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.v-bad{background:var(--badbg);color:var(--bad)}.v-ok{background:var(--okbg);color:var(--ok)}.v-warn{background:var(--warnbg);color:var(--warn)}.v-na{background:var(--zone);color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:26px}
+.li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.li .t{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.li .t b{font-family:"Space Grotesk",sans-serif;font-size:15px}
+.li .meta{color:var(--mute);font-size:12.5px;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.li a{color:var(--mute)}
+details{border-top:1px solid var(--line);padding-top:12px;color:var(--mute);font-size:13.5px;max-width:1100px}
+summary{cursor:pointer;color:var(--ink);font-weight:700;min-height:32px}
+.zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;padding:16px;cursor:zoom-out}.zoom img{max-width:100%;max-height:100%}
+button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--cobt);outline-offset:2px}
+@media(max-width:860px){.cmp{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="hd"><h1>3P 콘텐츠 현황판 · 데모</h1><p>국가별 LG.com 상품 페이지(왼쪽)와 AI가 인용한 판매처 페이지(오른쪽)를 실제 화면으로 대조 · 2026.12.01 캡처</p></div><nav class="tabs" id="tabs" aria-label="모델"></nav></header>
+<main id="main"></main>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script src="cases.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const VC=v=>v==='일치'?'v-ok':v==='확인 불가'?'v-na':'v-bad';
+const OC={'오류 반영':'v-bad','모델 혼동':'v-bad','값 섞음':'v-bad','답변 회피':'v-warn','합산 차이':'v-ok','바로잡음':'v-ok'};
+let cur=CASES[0].sku,ups={},db=null,assets=null;
+function tabs(){$('#tabs').innerHTML=CASES.map(x=>`<button class="tab" role="tab" data-k="${esc(x.sku)}" aria-selected="${x.sku===cur}"><b>${esc(x.sku)}</b><small>${esc(x.c)} ${esc(x.cat)}</small></button>`).join('')}
+function fig(src,cap,url,lg){return `<figure class="shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption><span class="lgcap">${lg?'':''}${esc(cap)}</span>${safe(url)?`<a href="${esc(url)}" target="_blank" rel="noopener">원본 열기</a>`:''}</figcaption></figure>`}
+function slot(p){const a=ups[p.id];
+ if(a)return `<figure class="shot"><img src="/_blob/${encodeURIComponent(a)}" alt="${esc(p.ret)} 화면"><figcaption><span class="lgcap"><b>${esc(p.ret)}</b> · ${esc(p.cap)}</span>${assets?`<button class="rm" data-rm="${esc(p.id)}">지우기</button>`:''}</figcaption></figure>`;
+ return `<figure class="shot"><div class="empty" data-id="${esc(p.id)}"><div><b style="color:var(--ink)">${esc(p.ret)}</b> · ${esc(p.cap)}<br><small>화면 캡처 준비 중</small>${assets?`<label>캡처 올리기 (클릭 또는 끌어다 놓기)<input type="file" accept="image/*" hidden data-up="${esc(p.id)}"></label>`:''}</div></div><figcaption><span>${esc(p.id)}</span>${safe(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">원본 열기</a>`:''}</figcaption></figure>`}
+function draw(){tabs();const x=CASES.find(y=>y.sku===cur);
+ const shot=x.pages.filter(p=>p.src||ups[p.id]),rest=x.pages.filter(p=>!p.src&&!ups[p.id]),missing=rest.filter(p=>p.v!=='일치'&&p.v!=='확인 불가');
+ const right=[...shot.map(p=>p.src?fig(p.src,`${p.ret} · ${p.cap}`,p.url):slot(p)),...missing.slice(0,1).map(slot)].join('');
+ const others=x.pages.filter(p=>!shot.includes(p)&&p!==missing[0]);
+ $('#main').innerHTML=`<div class="diff"><h2 class="sku">${esc(x.sku)}</h2><span class="m">${esc(x.c)} · ${esc(x.cat)}</span><p>${esc(x.diff)}</p></div>
+ <div class="cmp"><div class="col"><h3><span class="pill">기준</span>LG.com</h3>${x.lgShots.map(s=>fig(s.src,s.cap,x.lg,1)).join('')}</div><div class="col bad"><h3><span class="pill r">판매처</span>AI가 인용한 페이지 · 다른 지점은 빨간 박스</h3>${right}</div></div>
+ <p class="point">${esc(x.point)}</p>
+ <h3 class="sec">이 페이지를 인용한 AI 답변</h3><div class="ai">${x.ai.map(a=>`<article class="ac"><div class="h"><span>${esc(a.ch)}</span><span class="tag ${OC[a.out]||'v-na'}">${esc(a.out)}</span></div><p class="q">Q. ${esc(a.q)}</p><blockquote>“${esc(a.ko)}”<small>${esc(a.orig)}</small></blockquote><p>${esc(a.note)}</p></article>`).join('')}</div>
+ ${others.length?`<h3 class="sec">같은 모델의 다른 판매처</h3><div class="list">${others.map(p=>`<div class="li"><div class="t"><b>${esc(p.ret)}</b><span class="tag ${VC(p.v)}">${esc(p.v)}</span></div>${esc(p.cap)}<div class="meta"><span>AI 인용 ${p.cited}회 · ${esc(p.id)}</span>${safe(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">원본</a>`:''}</div>${p.v!=='일치'&&p.v!=='확인 불가'&&assets?`<label style="display:block;margin-top:6px;cursor:pointer;color:var(--cobt);font-size:12.5px">캡처 올리기<input type="file" accept="image/*" hidden data-up="${esc(p.id)}"></label>`:''}</div>`).join('')}</div>`:''}
+ <details><summary>대조 방법과 출처</summary><p>질문: 모델별 6종(스펙·가격·비교·리뷰·보증·연식) × 2회 × ChatGPT·Gemini, 2026.11.30 수집. 판매처 페이지는 그 답변이 인용한 곳이며 'AI 인용'은 인용 횟수입니다. 캡처는 2026.12.01 각 사이트에서 직접 열어 찍었고 빨간 박스(다른 값)·파란 박스(기준값)는 대조를 위해 표시한 것입니다. Shopee와 일부 판매처 화면은 자동 캡처가 막혀 수동으로 캡처했습니다. '추정'으로 쓴 원인은 화면에서 확인한 값으로 미루어 본 것이며 확정이 아닙니다.</p></details>`;
+ try{history.replaceState(null,'','#'+cur.toLowerCase())}catch(e){}}
+async function up(id,f){if(!assets||!f||!f.type.startsWith('image/'))return;try{const r=await assets.upload(f);ups[id]=r.id;if(db)await db.doc('shots/'+id).set({page:id,asset:r.id,at:Date.now()})}catch(e){}draw()}
+document.addEventListener('click',e=>{
+ if(e.target.matches('.shot img')){const z=$('#zoom');z.querySelector('img').src=e.target.src;z.style.display='grid';return}
+ if(e.target.closest('#zoom')){$('#zoom').style.display='none';return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.k){cur=t.dataset.k;draw();scrollTo(0,0)}
+ else if(t.dataset.rm){delete ups[t.dataset.rm];if(db)db.doc('shots/'+t.dataset.rm).delete().catch(()=>{});draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#zoom').style.display='none';const i=CASES.findIndex(y=>y.sku===cur);if(e.target.matches('input'))return;if(e.key==='ArrowRight'&&i<CASES.length-1){cur=CASES[i+1].sku;draw()}if(e.key==='ArrowLeft'&&i>0){cur=CASES[i-1].sku;draw()}});
+document.addEventListener('change',e=>{if(e.target.dataset.up)up(e.target.dataset.up,e.target.files[0])});
+document.addEventListener('dragover',e=>{const b=e.target.closest('.empty');if(b&&assets){e.preventDefault();b.classList.add('drag')}});
+document.addEventListener('dragleave',e=>{const b=e.target.closest('.empty');if(b)b.classList.remove('drag')});
+document.addEventListener('drop',e=>{const b=e.target.closest('.empty');if(b&&assets){e.preventDefault();up(b.dataset.id,e.dataTransfer.files[0])}});
+const h=(location.hash||'').slice(1);const m=CASES.find(y=>y.sku.toLowerCase()===h);if(m)cur=m.sku;
+draw();
+(async()=>{try{assets=await claude.use('assets');db=await claude.use('db');if(db)db.collection('shots').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.page&&v.asset)o[v.page]=v.asset});ups=o;draw()},()=>{});draw()}catch(e){}})();
+}
+</script></body></html>
